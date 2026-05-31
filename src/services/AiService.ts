@@ -3,7 +3,7 @@ import {
     PluginConfigService,
     DockerService
 } from "@wocker/core";
-import {promptInput, promptSelect} from "@wocker/prompts";
+import {promptConfirm, promptInput, promptSelect} from "@wocker/prompts";
 import CliTable from "cli-table3";
 import {AiPluginConfig} from "../makes/AiPluginConfig";
 import {LlmConfig} from "../makes/LlmConfig";
@@ -90,13 +90,13 @@ export class AiService {
         console.info(`LLM "${name}" created with provider "${LlmProvider.label(provider)}"`);
     }
 
-    public async start(name?: string) {
+    public async start(name?: string, restart?: boolean) {
         const llm = this.config.llm(name),
               provider = this.getProvider(llm.provider);
 
         console.info(`Starting LLM "${llm.name}"...`);
 
-        await provider.start(llm);
+        await provider.start(llm, restart);
 
         console.info(`LLM "${llm.name}" started`);
     }
@@ -114,6 +114,25 @@ export class AiService {
 
     public async destroy(name?: string, yes?: boolean, force?: boolean) {
         const llm = this.config.llm(name);
+
+        if(!force && llm.name === this.config.default) {
+            throw new Error(`Can't destroy default llm service`)
+        }
+
+        if(!yes) {
+            const confirm = await promptConfirm({
+                message: `Are you sure you want to delete the "${llm.name}" llm service? This action cannot be undone and all data will be lost.`,
+                default: false
+            });
+
+            if(!confirm) {
+                throw new Error("Aborted");
+            }
+        }
+
+        if(!this.pluginConfigService.isVersionGTE("1.0.19")) {
+            throw new Error("Please update wocker for using volume storage");
+        }
 
         await this.stop(name);
 
@@ -148,17 +167,19 @@ export class AiService {
         console.info(table.toString());
     }
 
-    public async use(name: string) {
-        const llm = this.config.llm(name);
+    public async use(name?: string) {
+        if(!name) {
+            const llm = this.config.llm();
 
-        if(!llm) {
-            throw new Error(`LLM "${name}" not found`);
+            return llm.name;
         }
 
-        this.config.default = name;
+        const llm = this.config.llm(name);
+
+        this.config.default = llm.name;
         this.config.save();
 
-        console.info(`LLM "${name}" is now default`);
+        console.info(`LLM "${llm.name}" is now default`);
     }
 
     public async logs(name?: string) {

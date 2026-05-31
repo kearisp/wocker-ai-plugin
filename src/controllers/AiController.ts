@@ -19,6 +19,7 @@ export class AiController {
     @Command("llm:create [name]")
     public async create(
         @Param("name")
+        @Description("Name of the LLM service instance to run")
         name?: string,
         @Option("provider", "p")
         @Description("LLM provider")
@@ -33,14 +34,19 @@ export class AiController {
     @Command("llm:start [name]")
     public async start(
         @Param("name")
-        name?: string
+        @Description("Name of the LLM service instance to run")
+        name?: string,
+        @Option("restart", "r")
+        @Description("")
+        restart?: boolean
     ) {
-        await this.aiService.start(name);
+        await this.aiService.start(name, restart);
     }
 
     @Command("llm:stop [name]")
     public async stop(
         @Param("name")
+        @Description("Name of the LLM service instance to run")
         name?: string
     ) {
         await this.aiService.stop(name);
@@ -54,14 +60,22 @@ export class AiController {
     @Command("llm:destroy [name]")
     public async destroy(
         @Param("name")
-        name: string
+        @Description("Name of the LLM service instance to run")
+        name: string,
+        @Option("yes", "y")
+        @Description("Automatically confirm deletion")
+        yes?: boolean,
+        @Option("force", "f")
+        @Description("Force deletion")
+        force?: boolean
     ) {
-        await this.aiService.destroy(name);
+        await this.aiService.destroy(name, yes, force);
     }
 
     @Command("llm:logs [name]")
     public async logs(
         @Param("name")
+        @Description("Name of the LLM service instance to run")
         name?: string
     ) {
         await this.aiService.logs(name);
@@ -70,14 +84,16 @@ export class AiController {
     @Command("llm:use [name]")
     public async use(
         @Param("name")
+        @Description("Name of the LLM service instance to run")
         name: string
-    ) {
-        await this.aiService.use(name);
+    ): Promise<string | void> {
+        return this.aiService.use(name);
     }
 
     @Command("model:ls [name]")
     public async modelLs(
         @Param("name")
+        @Description("Name of the LLM service instance to run")
         name?: string
     ) {
         await this.aiService.listModels(name);
