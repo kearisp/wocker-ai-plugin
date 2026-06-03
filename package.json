@@ -1,0 +1,42 @@
+{
+    "name": "@wocker/ai-plugin",
+    "type": "commonjs",
+    "version": "0.0.1",
+    "author": "Kris Papercut <krispcut@gmail.com>",
+    "description": "AI plugin for wocker",
+    "license": "MIT",
+    "main": "./lib/index.js",
+    "types": "./lib/index.d.ts",
+    "keywords": [
+        "wocker",
+        "docker",
+        "plugin",
+        "ollama",
+        "lm",
+        "ai"
+    ],
+    "homepage": "https://kearisp.github.io/wocker/docs/plugins/ai",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/kearisp/wocker-ai-plugin.git"
+    },
+    "bugs": {
+        "url": "https://github.com/kearisp/wocker-ai-plugin/issues"
+    },
+    "scripts": {
+        "prepublishOnly": "npm run build",
+        "watch": "tsc -w",
+        "build": "tsc",
+        "test": "echo \"Error: no test specified\" && exit 1"
+    },
+    "devDependencies": {
+        "@types/node": "^24.12.2",
+        "typescript": "^5.9.3"
+    },
+    "dependencies": {
+        "@wocker/core": "^1.0.25",
+        "@wocker/prompts": "^1.0.0",
+        "@wocker/utils": "^2.0.12",
+        "cli-table3": "^0.6.5"
+    }
+}
